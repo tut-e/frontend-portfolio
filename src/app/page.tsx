@@ -1,10 +1,19 @@
+import { cacheLife } from "next/cache";
 import { Header } from "@/components/layout/header";
 import { Hero } from "@/components/sections/hero";
 import { Skills } from "@/components/sections/skills";
 import { Contact } from "@/components/sections/contact";
 import { PROFILE } from "@/data/portfolio";
 
-export default function Home() {
+async function getCurrentYear() {
+  "use cache";
+  cacheLife("days"); // Кэшируем значение, чтобы не пересчитывать на каждый запрос
+  return new Date().getFullYear();
+}
+
+export default async function Home() {
+  const currentYear = await getCurrentYear();
+
   return (
     <div className="flex min-h-screen flex-col">
       <Header />
@@ -33,10 +42,10 @@ export default function Home() {
         <Contact />
       </main>
 
-      <footer className="border-t border-[var(--border)] py-8">
-        <div className="mx-auto flex max-w-4xl flex-col items-center justify-between gap-4 px-6 text-xs text-[var(--muted-foreground)] sm:flex-row">
+      <footer>
+        <div className="mx-auto flex max-w-4xl flex-col items-center justify-between gap-4 px-6 text-xs text-neutral-500 sm:flex-row">
           <p>
-            © {new Date().getFullYear()} {PROFILE.name}. Все права защищены.
+            © {currentYear} {PROFILE.name}. Все права защищены.
           </p>
           <p className="font-mono">
             Next.js • TypeScript • Tailwind CSS • Motion
