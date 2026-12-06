@@ -1,8 +1,9 @@
 "use server";
 
 import {
-  contactSchema,
+  getContactSchema,
   type ContactFormValues,
+  type Locale,
 } from "@/lib/validations/contact";
 
 export type ActionResponse = {
@@ -19,14 +20,19 @@ function escapeHtml(text: string): string {
 
 export async function sendContactMessage(
   data: ContactFormValues,
+  locale: Locale = "ru",
 ): Promise<ActionResponse> {
+  const isRu = locale === "ru";
+
   // 1. Повторная валидация на сервере (никогда не доверяем только клиенту)
-  const parsed = contactSchema.safeParse(data);
+  const parsed = getContactSchema(locale).safeParse(data);
 
   if (!parsed.success) {
     return {
       success: false,
-      message: "Проверьте правильность заполнения полей.",
+      message: isRu
+        ? "Проверьте правильность заполнения полей."
+        : "Please check that all fields are filled out correctly.",
     };
   }
 
@@ -34,7 +40,9 @@ export async function sendContactMessage(
   if (parsed.data.website && parsed.data.website.length > 0) {
     return {
       success: true,
-      message: "Сообщение успешно отправлено!",
+      message: isRu
+        ? "Сообщение успешно отправлено!"
+        : "Message sent successfully!",
     };
   }
 
@@ -45,8 +53,9 @@ export async function sendContactMessage(
     console.error("Missing TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID");
     return {
       success: false,
-      message:
-        "Ошибка конфигурации сервера. Напишите мне напрямую в Telegram или на почту.",
+      message: isRu
+        ? "Ошибка конфигурации сервера. Напишите мне напрямую в Telegram или на почту."
+        : "Server configuration error. Please contact me directly via Telegram or email.",
     };
   }
 
@@ -86,14 +95,17 @@ export async function sendContactMessage(
 
     return {
       success: true,
-      message: "Спасибо! Сообщение отправлено, я отвечу вам в ближайшее время.",
+      message: isRu
+        ? "Спасибо! Сообщение отправлено, я отвечу вам в ближайшее время."
+        : "Thank you! Your message has been sent, I will get back to you shortly.",
     };
   } catch (error) {
     console.error("Failed to send Telegram message:", error);
     return {
       success: false,
-      message:
-        "Не удалось отправить сообщение. Попробуйте еще раз или напишите на почту.",
+      message: isRu
+        ? "Не удалось отправить сообщение. Попробуйте еще раз или напишите на почту."
+        : "Failed to send the message. Please try again or reach out via email.",
     };
   }
 }

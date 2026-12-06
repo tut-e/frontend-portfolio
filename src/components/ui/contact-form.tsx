@@ -1,20 +1,49 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
-  contactSchema,
+  getContactSchema,
   type ContactFormValues,
 } from "@/lib/validations/contact";
 import { sendContactMessage } from "@/app/actions/send-message";
+import { useLanguage } from "@/components/providers/language-provider";
 import { CheckCircle2, AlertCircle, Loader2, Send } from "lucide-react";
 
 export function ContactForm() {
+  const { locale } = useLanguage();
   const [serverStatus, setServerStatus] = useState<{
     type: "success" | "error";
     text: string;
   } | null>(null);
+
+  const t =
+    locale === "ru"
+      ? {
+          nameLabel: "Как к вам обращаться",
+          namePlaceholder: "Иван Петров",
+          contactLabel: "Telegram или Email для ответа",
+          contactPlaceholder: "@username или name@company.ru",
+          messageLabel: "Сообщение",
+          messagePlaceholder:
+            "Расскажите коротко о задаче, вакансии или проекте...",
+          submitting: "Отправка...",
+          submit: "Отправить сообщение",
+        }
+      : {
+          nameLabel: "Your name",
+          namePlaceholder: "John Doe",
+          contactLabel: "Telegram or Email for reply",
+          contactPlaceholder: "@username or name@company.com",
+          messageLabel: "Message",
+          messagePlaceholder:
+            "Briefly describe your task, job offer, or project...",
+          submitting: "Sending...",
+          submit: "Send message",
+        };
+
+  const schema = useMemo(() => getContactSchema(locale), [locale]);
 
   const {
     register,
@@ -22,7 +51,7 @@ export function ContactForm() {
     reset,
     formState: { errors, isSubmitting },
   } = useForm<ContactFormValues>({
-    resolver: zodResolver(contactSchema),
+    resolver: zodResolver(schema),
     defaultValues: {
       name: "",
       contact: "",
@@ -33,7 +62,7 @@ export function ContactForm() {
 
   const onSubmit = async (values: ContactFormValues) => {
     setServerStatus(null);
-    const result = await sendContactMessage(values);
+    const result = await sendContactMessage(values, locale);
 
     if (result.success) {
       setServerStatus({ type: "success", text: result.message });
@@ -64,12 +93,12 @@ export function ContactForm() {
       {/* Поле: Имя */}
       <div className="space-y-1.5">
         <label htmlFor="name" className="block text-sm font-medium">
-          Как к вам обращаться
+          {t.nameLabel}
         </label>
         <input
           id="name"
           type="text"
-          placeholder="Иван Петров"
+          placeholder={t.namePlaceholder}
           aria-invalid={!!errors.name}
           aria-describedby={errors.name ? "name-error" : undefined}
           {...register("name")}
@@ -85,12 +114,12 @@ export function ContactForm() {
       {/* Поле: Контакт */}
       <div className="space-y-1.5">
         <label htmlFor="contact" className="block text-sm font-medium">
-          Telegram или Email для ответа
+          {t.contactLabel}
         </label>
         <input
           id="contact"
           type="text"
-          placeholder="@username или name@company.ru"
+          placeholder={t.contactPlaceholder}
           aria-invalid={!!errors.contact}
           aria-describedby={errors.contact ? "contact-error" : undefined}
           {...register("contact")}
@@ -106,12 +135,12 @@ export function ContactForm() {
       {/* Поле: Сообщение */}
       <div className="space-y-1.5">
         <label htmlFor="message" className="block text-sm font-medium">
-          Сообщение
+          {t.messageLabel}
         </label>
         <textarea
           id="message"
           rows={4}
-          placeholder="Расскажите коротко о задаче, вакансии или проекте..."
+          placeholder={t.messagePlaceholder}
           aria-invalid={!!errors.message}
           aria-describedby={errors.message ? "message-error" : undefined}
           {...register("message")}
@@ -133,12 +162,12 @@ export function ContactForm() {
         {isSubmitting ? (
           <>
             <Loader2 className="h-4 w-4 animate-spin" />
-            <span>Отправка...</span>
+            <span>{t.submitting}</span>
           </>
         ) : (
           <>
             <Send className="h-4 w-4" />
-            <span>Отправить сообщение</span>
+            <span>{t.submit}</span>
           </>
         )}
       </button>

@@ -1,6 +1,12 @@
-import { SKILL_GROUPS } from "@/data/portfolio";
+"use client";
+
+import { PORTFOLIO_DATA } from "@/data/portfolio";
+import { useLanguage } from "@/components/providers/language-provider";
 
 export function Skills() {
+  const { locale } = useLanguage();
+  const { sections, skillGroups } = PORTFOLIO_DATA[locale];
+
   return (
     <section
       id="skills"
@@ -12,15 +18,15 @@ export function Skills() {
           id="skills-heading"
           className="text-2xl font-bold tracking-tight sm:text-3xl"
         >
-          Инженерный подход и стек
+          {sections.skillsTitle}
         </h2>
         <p className="text-[var(--muted-foreground)]">
-          Инструменты, которые я выбираю под конкретные задачи продукта.
+          {sections.skillsSubtitle}
         </p>
       </div>
 
       <div className="grid gap-6 sm:grid-cols-2">
-        {SKILL_GROUPS.map((group) => (
+        {skillGroups.map((group) => (
           <div
             key={group.category}
             className="flex flex-col justify-between rounded-xl border border-[var(--border)] bg-[var(--muted)]/30 p-6 transition-colors hover:border-[var(--foreground)]/20"

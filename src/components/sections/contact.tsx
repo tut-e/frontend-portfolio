@@ -1,9 +1,26 @@
-import { PROFILE } from "@/data/portfolio";
+"use client";
+
+import { PORTFOLIO_DATA, SHARED_INFO } from "@/data/portfolio";
+import { useLanguage } from "@/components/providers/language-provider";
 import { CopyEmailButton } from "@/components/ui/copy-email-button";
 import { ContactForm } from "@/components/ui/contact-form";
 import { ArrowUpRight } from "lucide-react";
 
 export function Contact() {
+  const { locale } = useLanguage();
+  const { sections } = PORTFOLIO_DATA[locale];
+
+  const labels =
+    locale === "ru"
+      ? {
+          emailLabel: "Почта (нажмите, чтобы скопировать)",
+          socialsLabel: "Соцсети и код",
+        }
+      : {
+          emailLabel: "Email (click to copy)",
+          socialsLabel: "Socials & Code",
+        };
+
   return (
     <section
       id="contact"
@@ -18,27 +35,26 @@ export function Contact() {
               id="contact-heading"
               className="text-2xl font-bold tracking-tight sm:text-3xl"
             >
-              Давайте обсудим проект
+              {sections.contactTitle}
             </h2>
             <p className="text-[var(--muted-foreground)]">
-              Напишите мне напрямую в мессенджер, скопируйте почту в один клик
-              или оставьте заявку через форму.
+              {sections.contactSubtitle}
             </p>
           </div>
 
           <div>
             <p className="mb-2 text-xs font-medium uppercase tracking-wider text-[var(--muted-foreground)]">
-              Почта (нажмите, чтобы скопировать)
+              {labels.emailLabel}
             </p>
-            <CopyEmailButton email={PROFILE.email} />
+            <CopyEmailButton email={SHARED_INFO.email} />
           </div>
 
           <div>
             <p className="mb-3 text-xs font-medium uppercase tracking-wider text-[var(--muted-foreground)]">
-              Соцсети и код
+              {labels.socialsLabel}
             </p>
             <div className="flex flex-wrap gap-3">
-              {PROFILE.socials.map((social) => (
+              {SHARED_INFO.socials.map((social) => (
                 <a
                   key={social.name}
                   href={social.url}

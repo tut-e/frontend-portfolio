@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import { Command } from "cmdk";
 import { useTheme } from "next-themes";
-import { PROFILE } from "@/data/portfolio";
+import { SHARED_INFO } from "@/data/portfolio";
+import { useLanguage } from "@/components/providers/language-provider";
 import {
   Briefcase,
   Check,
@@ -11,6 +12,7 @@ import {
   Copy,
   ExternalLink,
   FileDown,
+  Languages,
   Mail,
   Moon,
   Search,
@@ -22,6 +24,9 @@ export function CommandPalette() {
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const { resolvedTheme, setTheme } = useTheme();
+  const { locale, toggleLocale } = useLanguage();
+
+  const isRu = locale === "ru";
 
   useEffect(() => {
     // 1. Обработка горячих клавиш Ctrl+K / Cmd+K (работает и на русской раскладке через e.code)
@@ -68,11 +73,11 @@ export function CommandPalette() {
 
   const copyEmail = async () => {
     try {
-      await navigator.clipboard.writeText(PROFILE.email);
+      await navigator.clipboard.writeText(SHARED_INFO.email);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      window.location.href = `mailto:${PROFILE.email}`;
+      window.location.href = `mailto:${SHARED_INFO.email}`;
     }
   };
 
@@ -84,7 +89,7 @@ export function CommandPalette() {
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Командная палитра"
+      aria-label={isRu ? "Командная палитра" : "Command palette"}
       className="fixed inset-0 z-50 flex items-start justify-center px-4 pt-[15vh]"
     >
       {/* Затемненный фон (клик закрывает палитру) */}
@@ -96,7 +101,7 @@ export function CommandPalette() {
 
       {/* Контейнер cmdk */}
       <Command
-        label="Меню быстрых команд"
+        label={isRu ? "Меню быстрых команд" : "Quick commands menu"}
         className="relative z-10 w-full max-w-lg overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--background)] shadow-2xl"
       >
         {/* Поле поиска */}
@@ -104,7 +109,11 @@ export function CommandPalette() {
           <Search className="mr-3 h-4 w-4 shrink-0 text-[var(--muted-foreground)]" />
           <Command.Input
             autoFocus
-            placeholder="Введите команду или раздел..."
+            placeholder={
+              isRu
+                ? "Введите команду или раздел..."
+                : "Type a command or section..."
+            }
             className="flex h-12 w-full bg-transparent text-sm outline-none placeholder:text-[var(--muted-foreground)]"
           />
           <kbd className="rounded border border-[var(--border)] bg-[var(--muted)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--muted-foreground)]">
@@ -118,12 +127,14 @@ export function CommandPalette() {
           className="max-h-80 overflow-y-auto p-2 text-sm"
         >
           <Command.Empty className="py-8 text-center text-sm text-[var(--muted-foreground)]">
-            Ничего не найдено. Попробуйте другой запрос.
+            {isRu
+              ? "Ничего не найдено. Попробуйте другой запрос."
+              : "No results found. Try another query."}
           </Command.Empty>
 
           {/* Группа 1: Навигация */}
           <Command.Group
-            heading="Навигация"
+            heading={isRu ? "Навигация" : "Navigation"}
             className="[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-[var(--muted-foreground)]"
           >
             <Command.Item
@@ -132,7 +143,7 @@ export function CommandPalette() {
               className="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 aria-selected:bg-[var(--muted)]"
             >
               <Briefcase className="h-4 w-4 text-[var(--muted-foreground)]" />
-              <span>Избранные проекты</span>
+              <span>{isRu ? "Избранные проекты" : "Featured projects"}</span>
             </Command.Item>
 
             <Command.Item
@@ -141,7 +152,9 @@ export function CommandPalette() {
               className="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 aria-selected:bg-[var(--muted)]"
             >
               <Code2 className="h-4 w-4 text-[var(--muted-foreground)]" />
-              <span>Инженерный подход и стек</span>
+              <span>
+                {isRu ? "Инженерный подход и стек" : "Engineering & stack"}
+              </span>
             </Command.Item>
 
             <Command.Item
@@ -150,21 +163,21 @@ export function CommandPalette() {
               className="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 aria-selected:bg-[var(--muted)]"
             >
               <Mail className="h-4 w-4 text-[var(--muted-foreground)]" />
-              <span>Контакты и форма связи</span>
+              <span>{isRu ? "Контакты и форма связи" : "Contact & form"}</span>
             </Command.Item>
           </Command.Group>
 
           {/* Группа 2: Быстрые действия */}
           <Command.Group
-            heading="Действия"
+            heading={isRu ? "Действия" : "Actions"}
             className="mt-2 [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-[var(--muted-foreground)]"
           >
             <Command.Item
-              value="скачать резюме cv pdf"
+              value="скачать резюме cv pdf download"
               onSelect={() =>
                 runCommand(() => {
                   const link = document.createElement("a");
-                  link.href = PROFILE.cvUrl;
+                  link.href = SHARED_INFO.cvUrl;
                   link.download = "CV_Frontend_Developer.pdf";
                   link.click();
                 })
@@ -172,11 +185,13 @@ export function CommandPalette() {
               className="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 aria-selected:bg-[var(--muted)]"
             >
               <FileDown className="h-4 w-4 text-[var(--muted-foreground)]" />
-              <span>Скачать резюме (CV.pdf)</span>
+              <span>
+                {isRu ? "Скачать резюме (CV.pdf)" : "Download CV (CV.pdf)"}
+              </span>
             </Command.Item>
 
             <Command.Item
-              value="скопировать почту email"
+              value="скопировать почту email copy"
               onSelect={() => runCommand(copyEmail)}
               className="flex cursor-pointer items-center justify-between rounded-lg px-3 py-2.5 aria-selected:bg-[var(--muted)]"
             >
@@ -186,7 +201,11 @@ export function CommandPalette() {
                 ) : (
                   <Copy className="h-4 w-4 text-[var(--muted-foreground)]" />
                 )}
-                <span>Скопировать Email ({PROFILE.email})</span>
+                <span>
+                  {isRu
+                    ? `Скопировать Email (${SHARED_INFO.email})`
+                    : `Copy Email (${SHARED_INFO.email})`}
+                </span>
               </div>
             </Command.Item>
 
@@ -202,19 +221,36 @@ export function CommandPalette() {
               ) : (
                 <Moon className="h-4 w-4 text-[var(--muted-foreground)]" />
               )}
-              <span>Переключить на {isDark ? "светлую" : "темную"} тему</span>
+              <span>
+                {isRu
+                  ? `Переключить на ${isDark ? "светлую" : "темную"} тему`
+                  : `Switch to ${isDark ? "light" : "dark"} theme`}
+              </span>
+            </Command.Item>
+
+            <Command.Item
+              value="переключить язык смена языка language english русский"
+              onSelect={() => runCommand(toggleLocale)}
+              className="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 aria-selected:bg-[var(--muted)]"
+            >
+              <Languages className="h-4 w-4 text-[var(--muted-foreground)]" />
+              <span>
+                {isRu
+                  ? "Switch to English (EN)"
+                  : "Переключить на русский (RU)"}
+              </span>
             </Command.Item>
           </Command.Group>
 
           {/* Группа 3: Внешние ссылки */}
           <Command.Group
-            heading="Ссылки"
+            heading={isRu ? "Ссылки" : "Links"}
             className="mt-2 [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-[var(--muted-foreground)]"
           >
-            {PROFILE.socials.map((social) => (
+            {SHARED_INFO.socials.map((social) => (
               <Command.Item
                 key={social.name}
-                value={`открыть ${social.name.toLowerCase()}`}
+                value={`открыть open ${social.name.toLowerCase()}`}
                 onSelect={() =>
                   runCommand(() =>
                     window.open(social.url, "_blank", "noopener,noreferrer"),
@@ -234,7 +270,9 @@ export function CommandPalette() {
                 {!["GitHub", "Telegram", "Habr"].includes(social.name) && (
                   <ExternalLink className="h-4 w-4 text-[var(--muted-foreground)]" />
                 )}
-                <span>Открыть {social.name}</span>
+                <span>
+                  {isRu ? `Открыть ${social.name}` : `Open ${social.name}`}
+                </span>
               </Command.Item>
             ))}
           </Command.Group>

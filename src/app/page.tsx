@@ -3,7 +3,8 @@ import { Header } from "@/components/layout/header";
 import { Hero } from "@/components/sections/hero";
 import { Skills } from "@/components/sections/skills";
 import { Contact } from "@/components/sections/contact";
-import { PROFILE } from "@/data/portfolio";
+import { SHARED_INFO } from "@/data/portfolio";
+import { T } from "@/components/providers/language-provider";
 
 async function getCurrentYear() {
   "use cache";
@@ -31,10 +32,13 @@ export default async function Home() {
             id="projects-heading"
             className="text-2xl font-bold tracking-tight sm:text-3xl"
           >
-            Избранные проекты
+            <T ru="Избранные проекты" en="Featured Projects" />
           </h2>
           <p className="mt-2 text-[var(--muted-foreground)]">
-            Секция с интерактивными кейсами скоро появится здесь.
+            <T
+              ru="Секция с интерактивными кейсами скоро появится здесь."
+              en="Interactive case studies section coming soon."
+            />
           </p>
         </section>
 
@@ -45,7 +49,8 @@ export default async function Home() {
       <footer>
         <div className="mx-auto flex max-w-4xl flex-col items-center justify-between gap-4 px-6 text-xs text-neutral-500 sm:flex-row">
           <p>
-            © {currentYear} {PROFILE.name}. Все права защищены.
+            © {currentYear} {SHARED_INFO.name}.{" "}
+            <T ru="Все права защищены." en="All rights reserved." />
           </p>
           <p className="font-mono">
             Next.js • TypeScript • Tailwind CSS • Motion
