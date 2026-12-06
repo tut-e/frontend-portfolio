@@ -1,15 +1,48 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
-  getContactSchema,
+  contactSchema,
   type ContactFormValues,
+  type Locale,
 } from "@/lib/validations/contact";
 import { sendContactMessage } from "@/app/actions/send-message";
 import { useLanguage } from "@/components/providers/language-provider";
 import { CheckCircle2, AlertCircle, Loader2, Send } from "lucide-react";
+
+const errorMessages: Record<string, { ru: string; en: string }> = {
+  name_min: {
+    ru: "Введите ваше имя (минимум 2 символа)",
+    en: "Please enter your name (at least 2 characters)",
+  },
+  name_max: {
+    ru: "Слишком длинное имя",
+    en: "Name is too long",
+  },
+  contact_min: {
+    ru: "Укажите Telegram или Email для ответа",
+    en: "Please provide your Telegram or Email",
+  },
+  contact_max: {
+    ru: "Слишком длинный контакт",
+    en: "Contact info is too long",
+  },
+  message_min: {
+    ru: "Напишите хотя бы пару слов (минимум 10 символов)",
+    en: "Please write at least 10 characters",
+  },
+  message_max: {
+    ru: "Сообщение не должно превышать 1000 символов",
+    en: "Message must be under 1000 characters",
+  },
+};
+
+const getErrorText = (msg: string | undefined, locale: Locale) => {
+  if (!msg) return null;
+  return errorMessages[msg]?.[locale] ?? msg;
+};
 
 export function ContactForm() {
   const { locale } = useLanguage();
@@ -43,15 +76,13 @@ export function ContactForm() {
           submit: "Send message",
         };
 
-  const schema = useMemo(() => getContactSchema(locale), [locale]);
-
   const {
     register,
     handleSubmit,
     reset,
     formState: { errors, isSubmitting },
   } = useForm<ContactFormValues>({
-    resolver: zodResolver(schema),
+    resolver: zodResolver(contactSchema),
     defaultValues: {
       name: "",
       contact: "",
@@ -106,7 +137,7 @@ export function ContactForm() {
         />
         {errors.name && (
           <p id="name-error" role="alert" className="text-xs text-red-500">
-            {errors.name.message}
+            {getErrorText(errors.name.message, locale)}
           </p>
         )}
       </div>
@@ -127,7 +158,7 @@ export function ContactForm() {
         />
         {errors.contact && (
           <p id="contact-error" role="alert" className="text-xs text-red-500">
-            {errors.contact.message}
+            {getErrorText(errors.contact.message, locale)}
           </p>
         )}
       </div>
@@ -148,7 +179,7 @@ export function ContactForm() {
         />
         {errors.message && (
           <p id="message-error" role="alert" className="text-xs text-red-500">
-            {errors.message.message}
+            {getErrorText(errors.message.message, locale)}
           </p>
         )}
       </div>
