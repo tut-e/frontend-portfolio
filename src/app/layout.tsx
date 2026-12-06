@@ -4,25 +4,50 @@ import "./globals.css";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import { LanguageProvider } from "@/components/providers/language-provider";
 import { SmoothScrollProvider } from "@/components/providers/smooth-scroll-provider";
-import { CommandPalette } from "@/components/layout/command-palette";
-import { CustomCursor } from "@/components/ui/custom-cursor";
+import dynamic from "next/dynamic";
+
+const CommandPalette = dynamic(() =>
+  import("@/components/layout/command-palette").then(
+    (mod) => mod.CommandPalette,
+  ),
+);
+
+const CustomCursor = dynamic(() =>
+  import("@/components/ui/custom-cursor").then((mod) => mod.CustomCursor),
+);
 
 const inter = Inter({
   subsets: ["latin", "cyrillic"],
   variable: "--font-sans",
-  display: "swap",
+  display: "optional",
+  preload: true,
+  fallback: ["system-ui", "-apple-system", "sans-serif"],
 });
 
 const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin", "cyrillic"],
   variable: "--font-mono",
-  display: "swap",
+  display: "optional",
 });
 
 export const metadata: Metadata = {
-  title: "tut-e — Frontend Developer",
+  metadataBase: new URL("https://vercel.app"), // реальный домен после деплоя
+  title: "tut-e — Frontend Engineer",
   description:
     "Портфолио фронтенд-разработчика: интерактивные веб-приложения, Next.js, TypeScript, анимации и производительность.",
+  openGraph: {
+    title: "tut-e — Frontend Engineer",
+    description:
+      "Создаю быстрые, доступные и отзывчивые веб-интерфейсы на React и Next.js.",
+    type: "website",
+    locale: "ru_RU",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "tut-e — Frontend Engineer",
+    description:
+      "Создаю быстрые, доступные и отзывчивые веб-интерфейсы на React и Next.js.",
+  },
 };
 
 export default function RootLayout({

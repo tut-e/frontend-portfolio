@@ -18,17 +18,25 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const [locale, setLocaleState] = useState<Locale>("ru");
 
   useEffect(() => {
-    const saved = localStorage.getItem("portfolio-locale") as Locale | null;
-    if (saved === "ru" || saved === "en") {
-      setLocaleState(saved);
-      document.documentElement.lang = saved;
+    try {
+      const saved = localStorage.getItem("portfolio-locale") as Locale | null;
+      if (saved === "ru" || saved === "en") {
+        setLocaleState(saved);
+        document.documentElement.lang = saved;
+      }
+    } catch {
+      // Игнорируем ошибку, если браузер блокирует localStorage (например, в строгом режиме инкогнито)
     }
   }, []);
 
   const setLocale = (newLocale: Locale) => {
     setLocaleState(newLocale);
-    localStorage.setItem("portfolio-locale", newLocale);
     document.documentElement.lang = newLocale;
+    try {
+      localStorage.setItem("portfolio-locale", newLocale);
+    } catch {
+      // Игнорируем ошибку записи в заблокированный localStorage
+    }
   };
 
   const toggleLocale = () => {

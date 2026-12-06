@@ -149,7 +149,7 @@ export function MarketplaceDemo() {
                   <span className="text-[var(--muted-foreground)] line-through">
                     {formatPrice(item.oldPrice, isRu)}
                   </span>
-                  <span className="inline-flex items-center gap-0.5 text-amber-500">
+                  <span className="inline-flex items-center gap-0.5 font-medium text-amber-700 dark:text-amber-400">
                     <Star className="h-2.5 w-2.5 fill-current" />
                     {item.rating}
                   </span>
@@ -162,7 +162,7 @@ export function MarketplaceDemo() {
                 aria-label={inCart ? "Remove from cart" : "Add to cart"}
                 className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md border transition-colors ${
                   inCart
-                    ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-500"
+                    ? "border-emerald-600/40 bg-emerald-500/15 text-emerald-700 dark:border-emerald-500/40 dark:text-emerald-400"
                     : "border-[var(--border)] hover:bg-[var(--muted)]"
                 }`}
               >
@@ -186,7 +186,12 @@ export function MarketplaceDemo() {
         </span>
         <div className="flex items-center gap-3">
           {savings > 0 && (
-            <span className="text-emerald-500">
+            <span
+              className="
+              font-medium
+              text-emerald-700
+              dark:text-emerald-400"
+            >
               {isRu
                 ? `Выгода: −${formatPrice(savings, true)}`
                 : `Saved: −${formatPrice(savings, false)}`}
@@ -278,7 +283,7 @@ export function FinPulseDemo() {
           <p className="shrink-0 text-[11px] text-[var(--muted-foreground)]">
             {isRu ? "Поступления" : "Income"}
           </p>
-          <p className="whitespace-nowrap font-mono text-[10px] font-semibold text-emerald-500 min-[375px]:text-[11px] sm:mt-1.5 sm:text-xs">
+          <p className="whitespace-nowrap font-mono text-[10px] font-semibold font-medium text-emerald-700 dark:text-emerald-400 min-[375px]:text-[11px] sm:mt-1.5 sm:text-xs">
             +{formatPrice(current.income, isRu)}
           </p>
         </div>
@@ -291,7 +296,7 @@ export function FinPulseDemo() {
             <span className="whitespace-nowrap font-mono text-[10px] font-semibold min-[375px]:text-[11px] sm:text-xs">
               +{formatPrice(current.profit, isRu)}
             </span>
-            <span className="inline-flex shrink-0 items-center whitespace-nowrap text-[9px] text-emerald-500 min-[375px]:text-[10px]">
+            <span className="inline-flex shrink-0 items-center whitespace-nowrap text-[9px] font-medium text-emerald-700 dark:text-emerald-400 min-[375px]:text-[10px]">
               <TrendingUp className="mr-0.5 h-2.5 w-2.5" />
               {current.growth}
             </span>
