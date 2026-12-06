@@ -3,6 +3,7 @@ import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import { SmoothScrollProvider } from "@/components/providers/smooth-scroll-provider";
+import { CommandPalette } from "@/components/layout/command-palette";
 
 const inter = Inter({
   subsets: ["latin", "cyrillic"],
@@ -40,7 +41,10 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange={false}
         >
-          <SmoothScrollProvider>{children}</SmoothScrollProvider>
+          <SmoothScrollProvider>
+            {children}
+            <CommandPalette />
+          </SmoothScrollProvider>
         </ThemeProvider>
       </body>
     </html>
