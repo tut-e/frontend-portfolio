@@ -1,5 +1,6 @@
 import { PROFILE } from "@/data/portfolio";
 import { CopyEmailButton } from "@/components/ui/copy-email-button";
+import { ContactForm } from "@/components/ui/contact-form";
 import { ArrowUpRight } from "lucide-react";
 
 export function Contact() {
@@ -53,13 +54,8 @@ export function Contact() {
           </div>
         </div>
 
-        {/* Правая колонка: слот под форму обратной связи (React Hook Form + Zod + Telegram) */}
-        <div className="rounded-xl border border-dashed border-[var(--border)] bg-[var(--muted)]/20 p-6 flex items-center justify-center text-center">
-          <p className="text-sm text-[var(--muted-foreground)]">
-            Здесь будет форма обратной связи с валидацией Zod и отправкой в
-            Telegram-бота.
-          </p>
-        </div>
+        {/* Правая колонка: рабочая форма обратной связи */}
+        <ContactForm />
       </div>
     </section>
   );
