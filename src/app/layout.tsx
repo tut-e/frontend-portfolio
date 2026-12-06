@@ -31,7 +31,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://vercel.app"), // реальный домен после деплоя
+  metadataBase: new URL("https://frontend-portfolio-seven-psi.vercel.app"), // реальный домен после деплоя
   title: "tut-e — Frontend Engineer",
   description:
     "Портфолио фронтенд-разработчика: интерактивные веб-приложения, Next.js, TypeScript, анимации и производительность.",
