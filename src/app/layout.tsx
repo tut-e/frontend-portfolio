@@ -5,6 +5,7 @@ import { ThemeProvider } from "@/components/providers/theme-provider";
 import { LanguageProvider } from "@/components/providers/language-provider";
 import { SmoothScrollProvider } from "@/components/providers/smooth-scroll-provider";
 import { CommandPalette } from "@/components/layout/command-palette";
+import { CustomCursor } from "@/components/ui/custom-cursor";
 
 const inter = Inter({
   subsets: ["latin", "cyrillic"],
@@ -46,6 +47,7 @@ export default function RootLayout({
             <SmoothScrollProvider>
               {children}
               <CommandPalette />
+              <CustomCursor />
             </SmoothScrollProvider>
           </LanguageProvider>
         </ThemeProvider>
