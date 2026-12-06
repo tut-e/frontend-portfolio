@@ -1,6 +1,7 @@
 import { cacheLife } from "next/cache";
 import { Header } from "@/components/layout/header";
 import { Hero } from "@/components/sections/hero";
+import { Projects } from "@/components/sections/projects";
 import { Skills } from "@/components/sections/skills";
 import { Contact } from "@/components/sections/contact";
 import { SHARED_INFO } from "@/data/portfolio";
@@ -25,27 +26,7 @@ export default async function Home() {
 
       <main className="mx-auto w-full max-w-4xl flex-1 px-6">
         <Hero latestCommit={latestCommit} />
-
-        {/* Слот под секцию интерактивных проектов (#projects) */}
-        <section
-          id="projects"
-          aria-labelledby="projects-heading"
-          className="scroll-mt-20 border-t border-[var(--border)] py-20"
-        >
-          <h2
-            id="projects-heading"
-            className="text-2xl font-bold tracking-tight sm:text-3xl"
-          >
-            <T ru="Избранные проекты" en="Featured Projects" />
-          </h2>
-          <p className="mt-2 text-[var(--muted-foreground)]">
-            <T
-              ru="Секция с интерактивными кейсами скоро появится здесь."
-              en="Interactive case studies section coming soon."
-            />
-          </p>
-        </section>
-
+        <Projects />
         <Skills />
         <Contact />
       </main>
