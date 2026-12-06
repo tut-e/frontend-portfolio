@@ -12,6 +12,12 @@ import {
 } from "lucide-react";
 import { useLanguage } from "@/components/providers/language-provider";
 
+const formatPrice = (rub: number, isRu: boolean) => {
+  if (isRu) return `${rub.toLocaleString("ru-RU")} ₽`;
+  const usd = Math.round(rub / 90);
+  return `$${usd.toLocaleString("en-US")}`;
+};
+
 /* 1. Мини-песочница для Wildberries Clone SPA */
 const DEMO_PRODUCTS = [
   {
@@ -138,10 +144,10 @@ export function MarketplaceDemo() {
                 </p>
                 <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px]">
                   <span className="font-semibold">
-                    {item.price.toLocaleString("ru-RU")} ₽
+                    {formatPrice(item.price, isRu)}
                   </span>
                   <span className="text-[var(--muted-foreground)] line-through">
-                    {item.oldPrice.toLocaleString("ru-RU")} ₽
+                    {formatPrice(item.oldPrice, isRu)}
                   </span>
                   <span className="inline-flex items-center gap-0.5 text-amber-500">
                     <Star className="h-2.5 w-2.5 fill-current" />
@@ -182,12 +188,12 @@ export function MarketplaceDemo() {
           {savings > 0 && (
             <span className="text-emerald-500">
               {isRu
-                ? `Выгода: −${savings.toLocaleString("ru-RU")} ₽`
-                : `Saved: −${savings.toLocaleString("ru-RU")} ₽`}
+                ? `Выгода: −${formatPrice(savings, true)}`
+                : `Saved: −${formatPrice(savings, false)}`}
             </span>
           )}
           <span className="font-mono font-semibold">
-            {total.toLocaleString("ru-RU")} ₽
+            {formatPrice(total, isRu)}
           </span>
         </div>
       </div>
@@ -198,23 +204,23 @@ export function MarketplaceDemo() {
 /* 2. Мини-песочница для FinPulse Admin Dashboard */
 const FINPULSE_DATA = {
   "7d": {
-    balance: "1 420 500 ₽",
-    income: "+380 000 ₽",
-    profit: "+142 000 ₽",
+    balance: 1420500,
+    income: 380000,
+    profit: 142000,
     growth: "+12.4%",
     bars: new Array(35, 52, 44, 68, 59, 82, 95),
   },
   "30d": {
-    balance: "4 890 200 ₽",
-    income: "+1 640 000 ₽",
-    profit: "+610 000 ₽",
+    balance: 4890200,
+    income: 1640000,
+    profit: 610000,
     growth: "+18.7%",
     bars: new Array(45, 60, 50, 75, 65, 88, 72, 92, 80, 98),
   },
   "1y": {
-    balance: "18 350 000 ₽",
-    income: "+19 400 000 ₽",
-    profit: "+7 250 000 ₽",
+    balance: 18350000,
+    income: 19400000,
+    profit: 7250000,
     growth: "+34.2%",
     bars: new Array(30, 42, 48, 55, 62, 58, 70, 78, 84, 90, 94, 100),
   },
@@ -264,7 +270,7 @@ export function FinPulseDemo() {
             {isRu ? "Баланс" : "Balance"}
           </p>
           <p className="whitespace-nowrap font-mono text-[10px] font-semibold min-[375px]:text-[11px] sm:mt-1.5 sm:text-xs">
-            {current.balance}
+            {formatPrice(current.balance, isRu)}
           </p>
         </div>
 
@@ -273,7 +279,7 @@ export function FinPulseDemo() {
             {isRu ? "Поступления" : "Income"}
           </p>
           <p className="whitespace-nowrap font-mono text-[10px] font-semibold text-emerald-500 min-[375px]:text-[11px] sm:mt-1.5 sm:text-xs">
-            {current.income}
+            +{formatPrice(current.income, isRu)}
           </p>
         </div>
 
@@ -283,7 +289,7 @@ export function FinPulseDemo() {
           </p>
           <div className="flex items-center gap-1 sm:mt-1.5 sm:justify-between">
             <span className="whitespace-nowrap font-mono text-[10px] font-semibold min-[375px]:text-[11px] sm:text-xs">
-              {current.profit}
+              +{formatPrice(current.profit, isRu)}
             </span>
             <span className="inline-flex shrink-0 items-center whitespace-nowrap text-[9px] text-emerald-500 min-[375px]:text-[10px]">
               <TrendingUp className="mr-0.5 h-2.5 w-2.5" />
