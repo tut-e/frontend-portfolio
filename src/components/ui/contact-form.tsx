@@ -12,6 +12,8 @@ import { sendContactMessage } from "@/app/actions/send-message";
 import { useLanguage } from "@/components/providers/language-provider";
 import { CheckCircle2, AlertCircle, Loader2, Send } from "lucide-react";
 
+const MAX_MESSAGE_LENGTH = 1000;
+
 const errorMessages: Record<string, { ru: string; en: string }> = {
   name_min: {
     ru: "Введите ваше имя (минимум 2 символа)",
@@ -79,6 +81,7 @@ export function ContactForm() {
   const {
     register,
     handleSubmit,
+    watch,
     reset,
     formState: { errors, isSubmitting },
   } = useForm<ContactFormValues>({
@@ -90,6 +93,9 @@ export function ContactForm() {
       website: "",
     },
   });
+
+  const messageValue = watch("message") ?? "";
+  const messageLength = messageValue.length;
 
   const onSubmit = async (values: ContactFormValues) => {
     setServerStatus(null);
@@ -175,13 +181,32 @@ export function ContactForm() {
           aria-invalid={!!errors.message}
           aria-describedby={errors.message ? "message-error" : undefined}
           {...register("message")}
-          className="w-full resize-y rounded-lg border border-[var(--border)] bg-[var(--background)] p-3.5 text-sm transition-colors placeholder:text-[var(--muted-foreground)]/60 focus:border-[var(--accent)] focus:outline-none"
+          className="min-h-[100px] max-h-[320px] w-full resize-y rounded-lg border border-[var(--border)] bg-[var(--background)] p-3.5 text-sm transition-colors placeholder:text-[var(--muted-foreground)]/60 focus:border-[var(--accent)] focus:outline-none"
         />
-        {errors.message && (
-          <p id="message-error" role="alert" className="text-xs text-red-500">
-            {getErrorText(errors.message.message, locale)}
-          </p>
-        )}
+        <div className="flex items-start justify-between gap-2">
+          <div className="min-h-4">
+            {errors.message && (
+              <p
+                id="message-error"
+                role="alert"
+                className="text-xs text-red-500"
+              >
+                {getErrorText(errors.message.message, locale)}
+              </p>
+            )}
+          </div>
+          <span
+            className={`shrink-0 font-mono text-[11px] tabular-nums transition-colors ${
+              messageLength > MAX_MESSAGE_LENGTH
+                ? "text-red-500"
+                : messageLength > 900
+                  ? "text-amber-500"
+                  : "text-[var(--muted-foreground)]"
+            }`}
+          >
+            {messageLength} / {MAX_MESSAGE_LENGTH}
+          </span>
+        </div>
       </div>
 
       {/* Кнопка отправки */}
