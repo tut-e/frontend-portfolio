@@ -5,6 +5,7 @@ import { Skills } from "@/components/sections/skills";
 import { Contact } from "@/components/sections/contact";
 import { SHARED_INFO } from "@/data/portfolio";
 import { T } from "@/components/providers/language-provider";
+import { getLatestGithubCommit } from "@/lib/github";
 
 async function getCurrentYear() {
   "use cache";
@@ -13,14 +14,17 @@ async function getCurrentYear() {
 }
 
 export default async function Home() {
-  const currentYear = await getCurrentYear();
+  const [currentYear, latestCommit] = await Promise.all([
+    getCurrentYear(),
+    getLatestGithubCommit("tut-e"),
+  ]);
 
   return (
     <div className="flex min-h-screen flex-col">
       <Header />
 
       <main className="mx-auto w-full max-w-4xl flex-1 px-6">
-        <Hero />
+        <Hero latestCommit={latestCommit} />
 
         {/* Слот под секцию интерактивных проектов (#projects) */}
         <section

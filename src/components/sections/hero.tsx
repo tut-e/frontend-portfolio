@@ -2,10 +2,16 @@
 
 import { PORTFOLIO_DATA, SHARED_INFO } from "@/data/portfolio";
 import { useLanguage } from "@/components/providers/language-provider";
+import { GithubCommitBadge } from "@/components/ui/github-commit-badge";
+import type { LatestCommitData } from "@/lib/github";
 import { ArrowDownRight, FileDown } from "lucide-react";
 import { motion } from "motion/react";
 
-export function Hero() {
+interface HeroProps {
+  latestCommit?: LatestCommitData | null;
+}
+
+export function Hero({ latestCommit }: HeroProps) {
   const { locale } = useLanguage();
   const profile = PORTFOLIO_DATA[locale].profile;
 
@@ -17,19 +23,23 @@ export function Hero() {
         transition={{ duration: 0.4, ease: "easeOut" }}
         className="space-y-6"
       >
-        {/* Бейдж статуса доступности */}
-        <div className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--muted)]/60 px-3.5 py-1.5 text-xs font-medium">
-          <span className="relative flex h-2 w-2">
-            {profile.isAvailable && (
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-            )}
-            <span
-              className={`relative inline-flex h-2 w-2 rounded-full ${
-                profile.isAvailable ? "bg-emerald-500" : "bg-amber-500"
-              }`}
-            />
-          </span>
-          <span>{profile.status}</span>
+        {/* Бейджи: статус доступности и последний коммит GitHub */}
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--muted)]/60 px-3.5 py-1.5 text-xs font-medium">
+            <span className="relative flex h-2 w-2">
+              {profile.isAvailable && (
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+              )}
+              <span
+                className={`relative inline-flex h-2 w-2 rounded-full ${
+                  profile.isAvailable ? "bg-emerald-500" : "bg-amber-500"
+                }`}
+              />
+            </span>
+            <span>{profile.status}</span>
+          </div>
+
+          <GithubCommitBadge data={latestCommit ?? null} />
         </div>
 
         {/* Заголовок и позиционирование */}
