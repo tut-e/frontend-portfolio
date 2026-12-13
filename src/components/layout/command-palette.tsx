@@ -5,6 +5,7 @@ import { Command } from "cmdk";
 import { useTheme } from "next-themes";
 import { SHARED_INFO } from "@/data/portfolio";
 import { useLanguage } from "@/components/providers/language-provider";
+import { useKworkMode } from "@/hooks/use-kwork-mode";
 import {
   Briefcase,
   Check,
@@ -25,11 +26,11 @@ export function CommandPalette() {
   const [copied, setCopied] = useState(false);
   const { resolvedTheme, setTheme } = useTheme();
   const { locale, toggleLocale } = useLanguage();
+  const isKworkMode = useKworkMode();
 
   const isRu = locale === "ru";
 
   useEffect(() => {
-    // 1. Обработка горячих клавиш Ctrl+K / Cmd+K (работает и на русской раскладке через e.code)
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.code === "KeyK") {
         e.preventDefault();
@@ -39,7 +40,6 @@ export function CommandPalette() {
       }
     };
 
-    // 2. Открытие по клику на кнопку-триггер в шапке
     const handleTriggerClick = (e: MouseEvent) => {
       const target = e.target as HTMLElement | null;
       if (target?.closest("[data-command-trigger]")) {
@@ -56,7 +56,6 @@ export function CommandPalette() {
     };
   }, []);
 
-  // Вспомогательная функция: выполнить действие и закрыть палитру
   const runCommand = (callback: () => void) => {
     setOpen(false);
     callback();
@@ -92,19 +91,16 @@ export function CommandPalette() {
       aria-label={isRu ? "Командная палитра" : "Command palette"}
       className="fixed inset-0 z-50 flex items-start justify-center px-4 pt-[15vh]"
     >
-      {/* Затемненный фон (клик закрывает палитру) */}
       <div
         className="fixed inset-0 bg-black/50 backdrop-blur-xs transition-opacity"
         onClick={() => setOpen(false)}
         aria-hidden="true"
       />
 
-      {/* Контейнер cmdk */}
       <Command
         label={isRu ? "Меню быстрых команд" : "Quick commands menu"}
         className="relative z-10 w-full max-w-lg overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--background)] shadow-2xl"
       >
-        {/* Поле поиска */}
         <div className="flex items-center border-b border-[var(--border)] px-4">
           <Search className="mr-3 h-4 w-4 shrink-0 text-[var(--muted-foreground)]" />
           <Command.Input
@@ -121,7 +117,6 @@ export function CommandPalette() {
           </kbd>
         </div>
 
-        {/* Список команд (data-lenis-prevent нужен для скролла внутри модалки при активном Lenis) */}
         <Command.List
           data-lenis-prevent
           className="max-h-80 overflow-y-auto p-2 text-sm"
@@ -158,12 +153,20 @@ export function CommandPalette() {
             </Command.Item>
 
             <Command.Item
-              value="контакты форма написать связь contact"
+              value="контакты заказ связь contact kwork"
               onSelect={() => runCommand(() => navigateTo("#contact"))}
               className="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 aria-selected:bg-[var(--muted)]"
             >
               <Mail className="h-4 w-4 text-[var(--muted-foreground)]" />
-              <span>{isRu ? "Контакты и форма связи" : "Contact & form"}</span>
+              <span>
+                {isKworkMode
+                  ? isRu
+                    ? "Заказать на Kwork"
+                    : "Order on Kwork"
+                  : isRu
+                    ? "Контакты и форма связи"
+                    : "Contact & form"}
+              </span>
             </Command.Item>
           </Command.Group>
 
@@ -172,42 +175,46 @@ export function CommandPalette() {
             heading={isRu ? "Действия" : "Actions"}
             className="mt-2 [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-[var(--muted-foreground)]"
           >
-            <Command.Item
-              value="скачать резюме cv pdf download"
-              onSelect={() =>
-                runCommand(() => {
-                  const link = document.createElement("a");
-                  link.href = SHARED_INFO.cvUrl;
-                  link.download = "CV_Frontend_Developer.pdf";
-                  link.click();
-                })
-              }
-              className="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 aria-selected:bg-[var(--muted)]"
-            >
-              <FileDown className="h-4 w-4 text-[var(--muted-foreground)]" />
-              <span>
-                {isRu ? "Скачать резюме (CV.pdf)" : "Download CV (CV.pdf)"}
-              </span>
-            </Command.Item>
+            {!isKworkMode && (
+              <>
+                <Command.Item
+                  value="скачать резюме cv pdf download"
+                  onSelect={() =>
+                    runCommand(() => {
+                      const link = document.createElement("a");
+                      link.href = SHARED_INFO.cvUrl;
+                      link.download = "CV_Frontend_Developer.pdf";
+                      link.click();
+                    })
+                  }
+                  className="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 aria-selected:bg-[var(--muted)]"
+                >
+                  <FileDown className="h-4 w-4 text-[var(--muted-foreground)]" />
+                  <span>
+                    {isRu ? "Скачать резюме (CV.pdf)" : "Download CV (CV.pdf)"}
+                  </span>
+                </Command.Item>
 
-            <Command.Item
-              value="скопировать почту email copy"
-              onSelect={() => runCommand(copyEmail)}
-              className="flex cursor-pointer items-center justify-between rounded-lg px-3 py-2.5 aria-selected:bg-[var(--muted)]"
-            >
-              <div className="flex items-center gap-3">
-                {copied ? (
-                  <Check className="h-4 w-4 text-emerald-500" />
-                ) : (
-                  <Copy className="h-4 w-4 text-[var(--muted-foreground)]" />
-                )}
-                <span>
-                  {isRu
-                    ? `Скопировать Email (${SHARED_INFO.email})`
-                    : `Copy Email (${SHARED_INFO.email})`}
-                </span>
-              </div>
-            </Command.Item>
+                <Command.Item
+                  value="скопировать почту email copy"
+                  onSelect={() => runCommand(copyEmail)}
+                  className="flex cursor-pointer items-center justify-between rounded-lg px-3 py-2.5 aria-selected:bg-[var(--muted)]"
+                >
+                  <div className="flex items-center gap-3">
+                    {copied ? (
+                      <Check className="h-4 w-4 text-emerald-500" />
+                    ) : (
+                      <Copy className="h-4 w-4 text-[var(--muted-foreground)]" />
+                    )}
+                    <span>
+                      {isRu
+                        ? `Скопировать Email (${SHARED_INFO.email})`
+                        : `Copy Email (${SHARED_INFO.email})`}
+                    </span>
+                  </div>
+                </Command.Item>
+              </>
+            )}
 
             <Command.Item
               value="переключить тему светлая темная theme"
@@ -222,9 +229,13 @@ export function CommandPalette() {
                 <Moon className="h-4 w-4 text-[var(--muted-foreground)]" />
               )}
               <span>
-                {isRu
-                  ? `Переключить на ${isDark ? "светлую" : "темную"} тему`
-                  : `Switch to ${isDark ? "light" : "dark"} theme`}
+                {isDark
+                  ? isRu
+                    ? "Включить светлую тему"
+                    : "Switch to light theme"
+                  : isRu
+                    ? "Включить темную тему"
+                    : "Switch to dark theme"}
               </span>
             </Command.Item>
 
@@ -247,34 +258,55 @@ export function CommandPalette() {
             heading={isRu ? "Ссылки" : "Links"}
             className="mt-2 [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-[var(--muted-foreground)]"
           >
-            {SHARED_INFO.socials.map((social) => (
+            {isKworkMode ? (
               <Command.Item
-                key={social.name}
-                value={`открыть open ${social.name.toLowerCase()}`}
+                value="открыть kwork кворк профиль заказ"
                 onSelect={() =>
                   runCommand(() =>
-                    window.open(social.url, "_blank", "noopener,noreferrer"),
+                    window.open(
+                      SHARED_INFO.kworkUrl,
+                      "_blank",
+                      "noopener,noreferrer",
+                    ),
                   )
                 }
                 className="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 aria-selected:bg-[var(--muted)]"
               >
-                {social.name === "GitHub" && (
-                  <SiGithub className="h-4 w-4 text-[var(--muted-foreground)]" />
-                )}
-                {social.name === "Telegram" && (
-                  <SiTelegram className="h-4 w-4 text-[var(--muted-foreground)]" />
-                )}
-                {social.name === "Habr" && (
-                  <SiHabr className="h-4 w-4 text-[var(--muted-foreground)]" />
-                )}
-                {!["GitHub", "Telegram", "Habr"].includes(social.name) && (
-                  <ExternalLink className="h-4 w-4 text-[var(--muted-foreground)]" />
-                )}
+                <ExternalLink className="h-4 w-4 text-[var(--muted-foreground)]" />
                 <span>
-                  {isRu ? `Открыть ${social.name}` : `Open ${social.name}`}
+                  {isRu ? "Открыть профиль на Kwork" : "Open Kwork profile"}
                 </span>
               </Command.Item>
-            ))}
+            ) : (
+              SHARED_INFO.socials.map((social) => (
+                <Command.Item
+                  key={social.name}
+                  value={`открыть open ${social.name.toLowerCase()}`}
+                  onSelect={() =>
+                    runCommand(() =>
+                      window.open(social.url, "_blank", "noopener,noreferrer"),
+                    )
+                  }
+                  className="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 aria-selected:bg-[var(--muted)]"
+                >
+                  {social.name === "GitHub" && (
+                    <SiGithub className="h-4 w-4 text-[var(--muted-foreground)]" />
+                  )}
+                  {social.name === "Telegram" && (
+                    <SiTelegram className="h-4 w-4 text-[var(--muted-foreground)]" />
+                  )}
+                  {social.name === "Habr" && (
+                    <SiHabr className="h-4 w-4 text-[var(--muted-foreground)]" />
+                  )}
+                  {!["GitHub", "Telegram", "Habr"].includes(social.name) && (
+                    <ExternalLink className="h-4 w-4 text-[var(--muted-foreground)]" />
+                  )}
+                  <span>
+                    {isRu ? `Открыть ${social.name}` : `Open ${social.name}`}
+                  </span>
+                </Command.Item>
+              ))
+            )}
           </Command.Group>
         </Command.List>
       </Command>

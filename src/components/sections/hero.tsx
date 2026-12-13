@@ -2,9 +2,10 @@
 
 import { PORTFOLIO_DATA, SHARED_INFO } from "@/data/portfolio";
 import { useLanguage } from "@/components/providers/language-provider";
+import { useKworkMode } from "@/hooks/use-kwork-mode";
 import { GithubCommitBadge } from "@/components/ui/github-commit-badge";
 import type { LatestCommitData } from "@/lib/github";
-import { ArrowDownRight, FileDown } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, FileDown } from "lucide-react";
 import { motion } from "motion/react";
 
 interface HeroProps {
@@ -13,6 +14,7 @@ interface HeroProps {
 
 export function Hero({ latestCommit }: HeroProps) {
   const { locale } = useLanguage();
+  const isKworkMode = useKworkMode();
   const profile = PORTFOLIO_DATA[locale].profile;
 
   return (
@@ -38,7 +40,7 @@ export function Hero({ latestCommit }: HeroProps) {
             <span>{profile.status}</span>
           </div>
 
-          <GithubCommitBadge data={latestCommit ?? null} />
+          {!isKworkMode && <GithubCommitBadge data={latestCommit ?? null} />}
         </div>
 
         {/* Заголовок и позиционирование */}
@@ -67,14 +69,26 @@ export function Hero({ latestCommit }: HeroProps) {
             <ArrowDownRight className="h-4 w-4" />
           </a>
 
-          <a
-            href={SHARED_INFO.cvUrl}
-            download="CV_Frontend_Developer.pdf"
-            className="inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--background)] px-6 text-sm font-medium transition-colors hover:bg-[var(--muted)] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
-          >
-            <FileDown className="h-4 w-4" />
-            <span>{profile.ctaCv}</span>
-          </a>
+          {isKworkMode ? (
+            <a
+              href="#contact"
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--background)] px-6 text-sm font-medium transition-colors hover:bg-[var(--muted)] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+            >
+              <span>
+                {locale === "ru" ? "Заказать проект" : "Order a project"}
+              </span>
+              <ArrowUpRight className="h-4 w-4" />
+            </a>
+          ) : (
+            <a
+              href={SHARED_INFO.cvUrl}
+              download="CV_Frontend_Developer.pdf"
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--background)] px-6 text-sm font-medium transition-colors hover:bg-[var(--muted)] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+            >
+              <FileDown className="h-4 w-4" />
+              <span>{profile.ctaCv}</span>
+            </a>
+          )}
         </div>
       </motion.div>
     </section>

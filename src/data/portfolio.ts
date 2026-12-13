@@ -10,6 +10,7 @@ export const SHARED_INFO = {
   name: "tut-e",
   email: "arlec6ismine@gmail.com",
   cvUrl: "/cv.pdf", // PDF-файл в public/cv.pdf
+  kworkUrl: "https://kwork.ru/user/tut-e", // <-- Вставь сюда свою ссылку на Kwork
   socials: [
     { name: "Telegram", url: "https://t.me/arle_is_mine" },
     { name: "GitHub", url: "https://github.com/tut-e" },
