@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ArrowUpRight, Layers, Play } from "lucide-react";
 import { SiGithub } from "@icons-pack/react-simple-icons";
 import { useLanguage } from "@/components/providers/language-provider";
+import { useKworkMode } from "@/hooks/use-kwork-mode";
 import { PORTFOLIO_DATA } from "@/data/portfolio";
 import { MarketplaceDemo, FinPulseDemo } from "@/components/ui/project-demos";
 
@@ -53,7 +54,7 @@ const PROJECTS: ProjectItem[] = [
       "CSS Variables",
       "Vite",
     ],
-    demoUrl: "https://tut-e.github.io/wb-marketplace-react/",
+    demoUrl: "https://wb-marketplace-react.vercel.app/",
     repoUrl: "https://github.com/tut-e/wb-marketplace-react",
     DemoComponent: MarketplaceDemo,
   },
@@ -90,13 +91,19 @@ const PROJECTS: ProjectItem[] = [
       "Vite",
       "Lucide",
     ],
-    demoUrl: "https://tut-e.github.io/fintech-admin-dashboard/",
+    demoUrl: "https://fintech-admin-dashboard-alpha.vercel.app/",
     repoUrl: "https://github.com/tut-e/fintech-admin-dashboard",
     DemoComponent: FinPulseDemo,
   },
 ];
 
-function ProjectCard({ project }: { project: ProjectItem }) {
+function ProjectCard({
+  project,
+  isKworkMode,
+}: {
+  project: ProjectItem;
+  isKworkMode: boolean;
+}) {
   const { locale } = useLanguage();
   const isRu = locale === "ru";
   const [activeTab, setActiveTab] = useState<"demo" | "arch">("demo");
@@ -117,16 +124,18 @@ function ProjectCard({ project }: { project: ProjectItem }) {
           </div>
 
           <div className="flex items-center gap-2">
-            <a
-              href={project.repoUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`GitHub ${project.title}`}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 text-xs font-medium transition-colors hover:bg-[var(--muted)]"
-            >
-              <SiGithub className="h-3.5 w-3.5" />
-              <span>Code</span>
-            </a>
+            {!isKworkMode && (
+              <a
+                href={project.repoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`GitHub ${project.title}`}
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 text-xs font-medium transition-colors hover:bg-[var(--muted)]"
+              >
+                <SiGithub className="h-3.5 w-3.5" />
+                <span>Code</span>
+              </a>
+            )}
             <a
               href={project.demoUrl}
               target="_blank"
@@ -208,6 +217,7 @@ function ProjectCard({ project }: { project: ProjectItem }) {
 
 export function Projects() {
   const { locale } = useLanguage();
+  const isKworkMode = useKworkMode();
   const { sections } = PORTFOLIO_DATA[locale];
 
   return (
@@ -230,7 +240,11 @@ export function Projects() {
 
       <div className="space-y-8">
         {PROJECTS.map((project) => (
-          <ProjectCard key={project.id} project={project} />
+          <ProjectCard
+            key={project.id}
+            project={project}
+            isKworkMode={isKworkMode}
+          />
         ))}
       </div>
     </section>
